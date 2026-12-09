@@ -28,6 +28,86 @@
   <link rel="stylesheet" href="assets/style.css">
 </head>
 <body>
+  <div class="scene" aria-hidden="true">
+    <div class="scene-sky"></div>
+    <div class="scene-stars" id="sceneStars"></div>
+    <div class="scene-clouds"></div>
+    <svg class="scene-city" viewBox="0 0 1440 240" preserveAspectRatio="none" focusable="false">
+      <g class="city-far">
+        <rect x="20" y="160" width="90" height="80"/>
+        <rect x="130" y="140" width="70" height="100"/>
+        <rect x="220" y="170" width="100" height="70"/>
+        <rect x="340" y="155" width="80" height="85"/>
+        <rect x="440" y="135" width="60" height="105"/>
+        <rect x="520" y="165" width="110" height="75"/>
+        <rect x="650" y="145" width="80" height="95"/>
+        <rect x="750" y="170" width="90" height="70"/>
+        <rect x="860" y="150" width="70" height="90"/>
+        <rect x="950" y="160" width="110" height="80"/>
+        <rect x="1080" y="140" width="80" height="100"/>
+        <rect x="1180" y="165" width="90" height="75"/>
+        <rect x="1290" y="150" width="70" height="90"/>
+        <rect x="1380" y="170" width="60" height="70"/>
+      </g>
+      <g class="city-near">
+        <rect x="0" y="120" width="70" height="120"/>
+        <rect x="70" y="70" width="55" height="170"/>
+        <rect x="125" y="140" width="90" height="100"/>
+        <rect x="215" y="50" width="60" height="190"/>
+        <rect x="275" y="110" width="80" height="130"/>
+        <rect x="355" y="90" width="70" height="150"/>
+        <rect x="425" y="40" width="55" height="200"/>
+        <rect x="480" y="130" width="95" height="110"/>
+        <rect x="575" y="80" width="65" height="160"/>
+        <rect x="640" y="100" width="85" height="140"/>
+        <rect x="725" y="30" width="60" height="210"/>
+        <rect x="785" y="120" width="100" height="120"/>
+        <rect x="885" y="70" width="70" height="170"/>
+        <rect x="955" y="110" width="55" height="130"/>
+        <rect x="1010" y="50" width="90" height="190"/>
+        <rect x="1100" y="100" width="65" height="140"/>
+        <rect x="1165" y="80" width="80" height="160"/>
+        <rect x="1245" y="120" width="60" height="120"/>
+        <rect x="1305" y="60" width="75" height="180"/>
+        <rect x="1380" y="100" width="60" height="140"/>
+      </g>
+      <g class="city-win">
+        <rect x="78" y="85" width="5" height="8"/><rect x="92" y="85" width="5" height="8"/>
+        <rect x="78" y="101" width="5" height="8"/><rect x="92" y="101" width="5" height="8"/>
+        <rect x="78" y="117" width="5" height="8"/><rect x="92" y="117" width="5" height="8"/>
+        <rect x="223" y="65" width="5" height="8"/><rect x="237" y="65" width="5" height="8"/>
+        <rect x="251" y="65" width="5" height="8"/><rect x="223" y="82" width="5" height="8"/>
+        <rect x="237" y="82" width="5" height="8"/><rect x="251" y="82" width="5" height="8"/>
+        <rect x="433" y="55" width="5" height="8"/><rect x="447" y="55" width="5" height="8"/>
+        <rect x="461" y="55" width="5" height="8"/><rect x="433" y="72" width="5" height="8"/>
+        <rect x="447" y="72" width="5" height="8"/><rect x="461" y="72" width="5" height="8"/>
+        <rect x="583" y="95" width="5" height="8"/><rect x="597" y="95" width="5" height="8"/>
+        <rect x="611" y="95" width="5" height="8"/><rect x="583" y="112" width="5" height="8"/>
+        <rect x="597" y="112" width="5" height="8"/>
+        <rect x="733" y="45" width="5" height="8"/><rect x="747" y="45" width="5" height="8"/>
+        <rect x="761" y="45" width="5" height="8"/><rect x="733" y="62" width="5" height="8"/>
+        <rect x="747" y="62" width="5" height="8"/><rect x="761" y="62" width="5" height="8"/>
+        <rect x="893" y="85" width="5" height="8"/><rect x="907" y="85" width="5" height="8"/>
+        <rect x="921" y="85" width="5" height="8"/><rect x="893" y="102" width="5" height="8"/>
+        <rect x="907" y="102" width="5" height="8"/>
+        <rect x="1018" y="65" width="5" height="8"/><rect x="1032" y="65" width="5" height="8"/>
+        <rect x="1046" y="65" width="5" height="8"/><rect x="1018" y="82" width="5" height="8"/>
+        <rect x="1032" y="82" width="5" height="8"/><rect x="1046" y="82" width="5" height="8"/>
+        <rect x="1173" y="95" width="5" height="8"/><rect x="1187" y="95" width="5" height="8"/>
+        <rect x="1201" y="95" width="5" height="8"/><rect x="1173" y="112" width="5" height="8"/>
+        <rect x="1313" y="75" width="5" height="8"/><rect x="1327" y="75" width="5" height="8"/>
+        <rect x="1341" y="75" width="5" height="8"/><rect x="1313" y="92" width="5" height="8"/>
+      </g>
+      <g class="city-light">
+        <circle cx="453" cy="15" r="2.4"/>
+        <circle cx="755" cy="5" r="2.4"/>
+        <circle cx="1342" cy="39" r="2.4"/>
+      </g>
+    </svg>
+    <div class="scene-petals" id="scenePetals"></div>
+    <div class="scene-veil"></div>
+  </div>
+
   <a class="skip-link" href="#main">跳到主要内容</a>
 
   <header class="site-header" id="top">
@@ -53,6 +133,7 @@
 
   <main id="main">
     <section class="hero wrap">
+      <div class="hero-moon" aria-hidden="true"></div>
       <div class="hero-copy reveal">
         <p class="eyebrow">HELLO, I'M</p>
         <h1>卫魂天<span class="accent">.</span></h1>

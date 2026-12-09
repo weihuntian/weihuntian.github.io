@@ -84,6 +84,41 @@
     });
   }
 
+  /* ------------------------------ 动漫风背景 ------------------------------ */
+
+  var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var starsBox = document.getElementById('sceneStars');
+  var petalsBox = document.getElementById('scenePetals');
+
+  if (starsBox && !reduceMotion) {
+    var starsFrag = document.createDocumentFragment();
+    for (var si = 0; si < 90; si += 1) {
+      var star = document.createElement('span');
+      var size = Math.random() < 0.16 ? 2.6 : 1.4;
+      star.style.left = (Math.random() * 100).toFixed(2) + '%';
+      star.style.top = (Math.random() * 68).toFixed(2) + '%';
+      star.style.setProperty('--s', size + 'px');
+      star.style.setProperty('--d', (2 + Math.random() * 4).toFixed(2) + 's');
+      star.style.setProperty('--delay', (Math.random() * 6).toFixed(2) + 's');
+      starsFrag.appendChild(star);
+    }
+    starsBox.appendChild(starsFrag);
+  }
+
+  if (petalsBox && !reduceMotion) {
+    var petalCount = window.innerWidth < 700 ? 8 : 16;
+    var petalsFrag = document.createDocumentFragment();
+    for (var pi = 0; pi < petalCount; pi += 1) {
+      var petal = document.createElement('span');
+      petal.style.setProperty('--x', (Math.random() * 100).toFixed(2) + '%');
+      petal.style.setProperty('--d', (11 + Math.random() * 9).toFixed(2) + 's');
+      petal.style.setProperty('--delay', (-Math.random() * 20).toFixed(2) + 's');
+      petal.style.setProperty('--scale', (0.6 + Math.random() * 0.7).toFixed(2));
+      petalsFrag.appendChild(petal);
+    }
+    petalsBox.appendChild(petalsFrag);
+  }
+
   /* ------------------------------ 页脚年份 ------------------------------ */
 
   if (year) year.textContent = String(new Date().getFullYear());

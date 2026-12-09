@@ -18,6 +18,21 @@
   --radius: 18px;
   --wrap: 1120px;
   --header-h: 68px;
+  --sky-1: #04060f;
+  --sky-2: #0a0f24;
+  --sky-3: #171238;
+  --sky-4: #341a45;
+  --sky-5: #6a2947;
+  --orb-core: #fff7fb;
+  --orb-edge: #ffc7e0;
+  --orb-glow: rgba(255, 170, 215, 0.32);
+  --city-far: #0c1126;
+  --city-near: #04060d;
+  --window: #ffd166;
+  --cloud: rgba(255, 255, 255, 0.05);
+  --petal: #ff9ec7;
+  --veil-1: rgba(4, 6, 14, 0.12);
+  --veil-2: rgba(4, 6, 14, 0.72);
   color-scheme: dark;
 }
 
@@ -33,6 +48,21 @@ html[data-theme="light"] {
   --accent-2: #7c3aed;
   --accent-ink: #ffffff;
   --shadow: 0 24px 60px -30px rgba(15, 23, 42, 0.28);
+  --sky-1: #cbe6ff;
+  --sky-2: #dcefff;
+  --sky-3: #ece6ff;
+  --sky-4: #ffe4ee;
+  --sky-5: #ffd6cf;
+  --orb-core: #fffdf0;
+  --orb-edge: #ffe6a3;
+  --orb-glow: rgba(255, 214, 130, 0.35);
+  --city-far: rgba(100, 116, 139, 0.5);
+  --city-near: rgba(51, 65, 85, 0.82);
+  --window: #fff2b8;
+  --cloud: rgba(255, 255, 255, 0.5);
+  --petal: #f48fb1;
+  --veil-1: rgba(255, 255, 255, 0.1);
+  --veil-2: rgba(248, 250, 252, 0.62);
   color-scheme: light;
 }
 
@@ -62,29 +92,180 @@ body {
   overflow-x: hidden;
 }
 
-body::before {
-  content: "";
+/* ---------------------------- 动漫风背景场景 ---------------------------- */
+
+.scene {
   position: fixed;
   inset: 0;
   z-index: -2;
-  background:
-    radial-gradient(900px 600px at 85% -10%, rgba(56, 189, 248, 0.16), transparent 60%),
-    radial-gradient(700px 520px at -10% 30%, rgba(167, 139, 250, 0.13), transparent 60%),
-    var(--bg);
+  overflow: hidden;
+  pointer-events: none;
 }
 
-body::after {
-  content: "";
-  position: fixed;
+.scene-sky {
+  position: absolute;
   inset: 0;
-  z-index: -1;
+  background: linear-gradient(
+    180deg,
+    var(--sky-1) 0%,
+    var(--sky-2) 32%,
+    var(--sky-3) 58%,
+    var(--sky-4) 80%,
+    var(--sky-5) 100%
+  );
+}
+
+.scene-stars {
+  position: absolute;
+  inset: 0;
+}
+
+.scene-stars span {
+  position: absolute;
+  width: var(--s, 2px);
+  height: var(--s, 2px);
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 6px rgba(255, 255, 255, 0.85);
+  animation: twinkle var(--d, 4s) ease-in-out var(--delay, 0s) infinite;
+}
+
+html[data-theme="light"] .scene-stars {
+  display: none;
+}
+
+.hero-moon {
+  position: absolute;
+  z-index: 0;
+  top: 2%;
+  right: 3%;
+  width: clamp(120px, 15vw, 200px);
+  aspect-ratio: 1;
+  border-radius: 50%;
   pointer-events: none;
-  background-image:
-    linear-gradient(var(--line) 1px, transparent 1px),
-    linear-gradient(90deg, var(--line) 1px, transparent 1px);
-  background-size: 72px 72px;
-  mask-image: radial-gradient(ellipse 90% 70% at 50% 0%, #000 30%, transparent 78%);
-  opacity: 0.5;
+  background: radial-gradient(
+    circle at 38% 34%,
+    var(--orb-core) 0 46%,
+    var(--orb-edge) 66%,
+    transparent 70%
+  );
+  box-shadow:
+    0 0 50px 8px var(--orb-glow),
+    0 0 140px 30px var(--orb-glow);
+  animation: moon-breathe 9s ease-in-out infinite;
+}
+
+.scene-clouds {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 380px 70px at 16% 28%, var(--cloud), transparent 70%),
+    radial-gradient(ellipse 520px 90px at 74% 18%, var(--cloud), transparent 72%),
+    radial-gradient(ellipse 420px 80px at 46% 40%, var(--cloud), transparent 70%);
+  filter: blur(6px);
+  opacity: 0.9;
+  animation: cloud-drift 90s linear infinite alternate;
+}
+
+.scene-city {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  width: 100%;
+  height: clamp(150px, 24vh, 250px);
+  display: block;
+}
+
+.city-far {
+  fill: var(--city-far);
+  opacity: 0.75;
+}
+
+.city-near {
+  fill: var(--city-near);
+}
+
+.city-win {
+  fill: var(--window);
+  opacity: 0.85;
+}
+
+.city-light {
+  fill: #ff5d73;
+  opacity: 0.9;
+}
+
+.scene-petals span {
+  position: absolute;
+  top: -8vh;
+  left: var(--x, 50%);
+  width: 12px;
+  height: 8px;
+  border-radius: 70% 10% 70% 10%;
+  background: linear-gradient(135deg, var(--petal), #ffd9e8);
+  opacity: 0;
+  transform: scale(var(--scale, 1));
+  animation: petal-fall var(--d, 12s) linear var(--delay, 0s) infinite;
+  filter: blur(0.3px);
+  will-change: transform, opacity;
+}
+
+.scene-veil {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    var(--veil-1) 0%,
+    transparent 26%,
+    transparent 58%,
+    var(--veil-2) 100%
+  );
+}
+
+@keyframes twinkle {
+  0%,
+  100% {
+    opacity: 0.15;
+    transform: scale(0.7);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.2);
+  }
+}
+
+@keyframes moon-breathe {
+  0%,
+  100% {
+    transform: translateY(0) scale(1);
+  }
+  50% {
+    transform: translateY(-6px) scale(1.02);
+  }
+}
+
+@keyframes cloud-drift {
+  from {
+    transform: translateX(-4%);
+  }
+  to {
+    transform: translateX(4%);
+  }
+}
+
+@keyframes petal-fall {
+  0% {
+    transform: translate3d(0, -8vh, 0) rotate(0);
+    opacity: 0;
+  }
+  8% {
+    opacity: 0.75;
+  }
+  100% {
+    transform: translate3d(90px, 112vh, 0) rotate(520deg);
+    opacity: 0;
+  }
 }
 
 a {
@@ -243,11 +424,18 @@ html[data-theme="light"] .icon-moon {
 /* -------------------------------- hero -------------------------------- */
 
 .hero {
+  position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
   align-items: center;
   gap: 48px;
   padding: clamp(64px, 10vh, 110px) 0 clamp(56px, 8vh, 96px);
+}
+
+.hero-copy,
+.hero-visual {
+  position: relative;
+  z-index: 1;
 }
 
 .eyebrow {
@@ -770,6 +958,16 @@ html.reveal-all .reveal {
   html.reveal-all .reveal {
     opacity: 1;
     transform: none;
+  }
+
+  .scene-stars,
+  .scene-petals {
+    display: none;
+  }
+
+  .scene-moon,
+  .scene-clouds {
+    animation: none;
   }
 }
 
