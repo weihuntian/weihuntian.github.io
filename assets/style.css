@@ -737,13 +737,18 @@ html[data-theme="light"] .icon-moon {
 
 /* reveal */
 
+/* 默认可见：只有脚本确认可用时才隐藏，避免 JS 失效后页面空白 */
 .reveal {
-  opacity: 0;
-  transform: translateY(18px);
   transition: opacity 0.7s ease, transform 0.7s ease;
 }
 
-.reveal.in {
+html.js-reveal .reveal {
+  opacity: 0;
+  transform: translateY(18px);
+}
+
+html.js-reveal .reveal.in,
+html.reveal-all .reveal {
   opacity: 1;
   transform: none;
 }
@@ -761,7 +766,8 @@ html[data-theme="light"] .icon-moon {
     transition-duration: 0.001ms !important;
   }
 
-  .reveal {
+  html.js-reveal .reveal,
+  html.reveal-all .reveal {
     opacity: 1;
     transform: none;
   }
