@@ -130,6 +130,7 @@
    */
 
   var musicBtn = document.getElementById('musicToggle');
+  var musicLabel = musicBtn ? musicBtn.querySelector('.music-label') : null;
   if (musicBtn) {
     var AudioCtor = window.AudioContext || window.webkitAudioContext;
     if (!AudioCtor) {
@@ -285,6 +286,7 @@
           musicBtn.classList.add('is-playing');
           musicBtn.setAttribute('aria-pressed', 'true');
           musicBtn.setAttribute('aria-label', '暂停背景音乐');
+          if (musicLabel) musicLabel.textContent = '暂停背景音乐';
         }
 
         function stop() {
@@ -302,6 +304,7 @@
           musicBtn.classList.remove('is-playing');
           musicBtn.setAttribute('aria-pressed', 'false');
           musicBtn.setAttribute('aria-label', '播放背景音乐');
+          if (musicLabel) musicLabel.textContent = '播放背景音乐';
         }
 
         return {
