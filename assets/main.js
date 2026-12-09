@@ -126,7 +126,8 @@
   /* ------------------------------ 背景音乐 ------------------------------ */
   /*
    * 原创环境音乐，用 Web Audio 实时合成：Am9 → Fmaj7 → Cmaj7 → G6 的慢速分解和弦。
-   * 不需要音频文件，也没有版权问题；点击左下角按钮开始 / 暂停。
+   * 默认尝试自动播放；浏览器拦截自动播放时，页面任意一次点击/按键后开始。
+   * 用户点过暂停后就记住不再自动播放；切回标签页会自动继续（除非用户暂停过）。
    */
 
   var musicBtn = document.getElementById('musicToggle');
@@ -143,7 +144,8 @@
         var convolver = null;
         var delay = null;
         var timer = null;
-        var playing = false;
+        var running = false;
+        var wanted = true;
         var nextTime = 0;
         var chordIndex = 0;
         var BPM = 72;
@@ -156,6 +158,12 @@
           { root: 130.81, pad: [261.63, 329.63, 392.0, 493.88] },
           { root: 98.0, pad: [196.0, 246.94, 293.66, 329.63] }
         ];
+
+        try {
+          wanted = localStorage.getItem('portfolio-music-paused') !== '1';
+        } catch (e) {
+          wanted = true;
+        }
 
         function makeImpulse(seconds, decay) {
           var rate = ctx.sampleRate;
@@ -172,6 +180,7 @@
 
         function build() {
           ctx = new AudioCtor();
+          ctx.onstatechange = syncUI;
           master = ctx.createGain();
           master.gain.value = 0.0001;
           master.connect(ctx.destination);
@@ -272,26 +281,28 @@
           }
         }
 
-        function start() {
-          if (playing) return;
-          if (!ctx) build();
-          if (ctx.state === 'suspended') ctx.resume();
-          playing = true;
+        function syncUI() {
+          var active = running && ctx !== null && ctx.state === 'running';
+          musicBtn.classList.toggle('is-playing', active);
+          musicBtn.setAttribute('aria-pressed', active ? 'true' : 'false');
+          musicBtn.setAttribute('aria-label', active ? '暂停背景音乐' : '播放背景音乐');
+          if (musicLabel) musicLabel.textContent = active ? '暂停背景音乐' : '播放背景音乐';
+        }
+
+        function beginSchedule() {
+          if (running) return;
+          running = true;
           nextTime = ctx.currentTime + 0.15;
           master.gain.cancelScheduledValues(ctx.currentTime);
           master.gain.setValueAtTime(Math.max(master.gain.value, 0.0001), ctx.currentTime);
           master.gain.exponentialRampToValueAtTime(0.16, ctx.currentTime + 1.4);
           tick();
           timer = window.setInterval(tick, 400);
-          musicBtn.classList.add('is-playing');
-          musicBtn.setAttribute('aria-pressed', 'true');
-          musicBtn.setAttribute('aria-label', '暂停背景音乐');
-          if (musicLabel) musicLabel.textContent = '暂停背景音乐';
         }
 
-        function stop() {
-          if (!playing) return;
-          playing = false;
+        function endSchedule() {
+          if (!running) return;
+          running = false;
           if (timer) {
             window.clearInterval(timer);
             timer = null;
@@ -301,16 +312,66 @@
             master.gain.setValueAtTime(master.gain.value, ctx.currentTime);
             master.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.7);
           }
-          musicBtn.classList.remove('is-playing');
-          musicBtn.setAttribute('aria-pressed', 'false');
-          musicBtn.setAttribute('aria-label', '播放背景音乐');
-          if (musicLabel) musicLabel.textContent = '播放背景音乐';
+        }
+
+        function ensurePlaying() {
+          if (!wanted) return;
+          if (!ctx) build();
+          if (ctx.state === 'suspended') {
+            var resumed = ctx.resume();
+            if (resumed && typeof resumed.then === 'function') {
+              resumed.then(syncUI, function () {});
+            }
+          }
+          beginSchedule();
+          syncUI();
+        }
+
+        function pauseByUser() {
+          wanted = false;
+          try {
+            localStorage.setItem('portfolio-music-paused', '1');
+          } catch (e) {
+            /* 隐私模式忽略 */
+          }
+          endSchedule();
+          syncUI();
+          if (ctx) {
+            window.setTimeout(function () {
+              if (!running && ctx.state === 'running') {
+                var paused = ctx.suspend();
+                if (paused && typeof paused.catch === 'function') paused.catch(function () {});
+              }
+            }, 800);
+          }
+        }
+
+        function resumeByUser() {
+          wanted = true;
+          try {
+            localStorage.removeItem('portfolio-music-paused');
+          } catch (e) {
+            /* 隐私模式忽略 */
+          }
+          ensurePlaying();
         }
 
         return {
           toggle: function () {
-            if (playing) stop();
-            else start();
+            var active = running && ctx !== null && ctx.state === 'running';
+            if (active) pauseByUser();
+            else resumeByUser();
+          },
+          ensure: ensurePlaying,
+          autoPause: function () {
+            if (ctx && running && ctx.state === 'running') {
+              var paused = ctx.suspend();
+              if (paused && typeof paused.catch === 'function') paused.catch(function () {});
+            }
+          },
+          sync: syncUI,
+          isWanted: function () {
+            return wanted;
           }
         };
       })();
@@ -319,11 +380,30 @@
         music.toggle();
       });
 
+      // 浏览器拦截自动播放时，任意一次点击/按键后补启动（按钮自身的点击除外）
+      ['pointerdown', 'keydown'].forEach(function (eventName) {
+        document.addEventListener(
+          eventName,
+          function (event) {
+            if (musicBtn.contains(event.target)) return;
+            if (music.isWanted()) music.ensure();
+          },
+          { passive: true }
+        );
+      });
+
+      // 切回标签页时自动继续；用户手动暂停过就不再自动播放
       document.addEventListener('visibilitychange', function () {
-        if (document.hidden && musicBtn.classList.contains('is-playing')) {
-          music.toggle();
+        if (document.hidden) {
+          music.autoPause();
+        } else if (music.isWanted()) {
+          music.ensure();
         }
       });
+
+      // 首次进入页面先尝试自动播放
+      if (music.isWanted()) music.ensure();
+      else music.sync();
     }
   }
 })();
