@@ -122,4 +122,205 @@
   /* ------------------------------ 页脚年份 ------------------------------ */
 
   if (year) year.textContent = String(new Date().getFullYear());
+
+  /* ------------------------------ 背景音乐 ------------------------------ */
+  /*
+   * 原创环境音乐，用 Web Audio 实时合成：Am9 → Fmaj7 → Cmaj7 → G6 的慢速分解和弦。
+   * 不需要音频文件，也没有版权问题；点击左下角按钮开始 / 暂停。
+   */
+
+  var musicBtn = document.getElementById('musicToggle');
+  if (musicBtn) {
+    var AudioCtor = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtor) {
+      musicBtn.hidden = true;
+    } else {
+      var music = (function () {
+        var ctx = null;
+        var master = null;
+        var padFilter = null;
+        var convolver = null;
+        var delay = null;
+        var timer = null;
+        var playing = false;
+        var nextTime = 0;
+        var chordIndex = 0;
+        var BPM = 72;
+        var beat = 60 / BPM;
+        var chordBeats = 8;
+        var chordDur = beat * chordBeats;
+        var chords = [
+          { root: 110.0, pad: [220.0, 261.63, 329.63, 493.88] },
+          { root: 87.31, pad: [174.61, 220.0, 261.63, 329.63] },
+          { root: 130.81, pad: [261.63, 329.63, 392.0, 493.88] },
+          { root: 98.0, pad: [196.0, 246.94, 293.66, 329.63] }
+        ];
+
+        function makeImpulse(seconds, decay) {
+          var rate = ctx.sampleRate;
+          var length = Math.floor(rate * seconds);
+          var buffer = ctx.createBuffer(2, length, rate);
+          for (var ch = 0; ch < 2; ch += 1) {
+            var data = buffer.getChannelData(ch);
+            for (var i = 0; i < length; i += 1) {
+              data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / length, decay);
+            }
+          }
+          return buffer;
+        }
+
+        function build() {
+          ctx = new AudioCtor();
+          master = ctx.createGain();
+          master.gain.value = 0.0001;
+          master.connect(ctx.destination);
+
+          padFilter = ctx.createBiquadFilter();
+          padFilter.type = 'lowpass';
+          padFilter.frequency.value = 1500;
+          padFilter.Q.value = 0.4;
+          padFilter.connect(master);
+
+          convolver = ctx.createConvolver();
+          convolver.buffer = makeImpulse(2.6, 2.6);
+          var wet = ctx.createGain();
+          wet.gain.value = 0.5;
+          convolver.connect(wet);
+          wet.connect(master);
+          padFilter.connect(convolver);
+
+          delay = ctx.createDelay(1.0);
+          delay.delayTime.value = 0.42;
+          var feedback = ctx.createGain();
+          feedback.gain.value = 0.28;
+          delay.connect(feedback);
+          feedback.connect(delay);
+          var delayOut = ctx.createGain();
+          delayOut.gain.value = 0.35;
+          delay.connect(delayOut);
+          delayOut.connect(master);
+          delay.connect(convolver);
+        }
+
+        function pad(freq, at, dur, level) {
+          for (var d = 0; d < 2; d += 1) {
+            var osc = ctx.createOscillator();
+            osc.type = 'triangle';
+            osc.frequency.value = freq;
+            osc.detune.value = d === 0 ? 0 : -5;
+            var gain = ctx.createGain();
+            gain.gain.setValueAtTime(0.0001, at);
+            gain.gain.exponentialRampToValueAtTime(level, at + 1.3);
+            gain.gain.setValueAtTime(level, at + dur - 2);
+            gain.gain.exponentialRampToValueAtTime(0.0001, at + dur);
+            osc.connect(gain);
+            gain.connect(padFilter);
+            osc.start(at);
+            osc.stop(at + dur + 0.1);
+          }
+        }
+
+        function bassNote(freq, at, dur, level) {
+          var osc = ctx.createOscillator();
+          osc.type = 'sine';
+          osc.frequency.value = freq;
+          var gain = ctx.createGain();
+          gain.gain.setValueAtTime(0.0001, at);
+          gain.gain.exponentialRampToValueAtTime(level, at + 0.8);
+          gain.gain.setValueAtTime(level, at + dur - 1.2);
+          gain.gain.exponentialRampToValueAtTime(0.0001, at + dur);
+          osc.connect(gain);
+          gain.connect(master);
+          osc.start(at);
+          osc.stop(at + dur + 0.1);
+        }
+
+        function pluck(freq, at, dur, level) {
+          var osc = ctx.createOscillator();
+          osc.type = 'sine';
+          osc.frequency.value = freq;
+          var gain = ctx.createGain();
+          gain.gain.setValueAtTime(0.0001, at);
+          gain.gain.exponentialRampToValueAtTime(level, at + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.0001, at + dur);
+          osc.connect(gain);
+          gain.connect(master);
+          gain.connect(delay);
+          osc.start(at);
+          osc.stop(at + dur + 0.05);
+        }
+
+        function scheduleChord(index, at) {
+          var chord = chords[index];
+          for (var i = 0; i < chord.pad.length; i += 1) {
+            pad(chord.pad[i], at, chordDur + 1.6, 0.026);
+          }
+          bassNote(chord.root, at, chordDur, 0.05);
+          for (var step = 0; step < chordBeats; step += 1) {
+            var note = chord.pad[(step * 2 + index) % chord.pad.length] * 2;
+            pluck(note, at + step * beat, 0.85, 0.032);
+          }
+        }
+
+        function tick() {
+          if (!ctx) return;
+          while (nextTime < ctx.currentTime + 1.5) {
+            scheduleChord(chordIndex, nextTime);
+            nextTime += chordDur;
+            chordIndex = (chordIndex + 1) % chords.length;
+          }
+        }
+
+        function start() {
+          if (playing) return;
+          if (!ctx) build();
+          if (ctx.state === 'suspended') ctx.resume();
+          playing = true;
+          nextTime = ctx.currentTime + 0.15;
+          master.gain.cancelScheduledValues(ctx.currentTime);
+          master.gain.setValueAtTime(Math.max(master.gain.value, 0.0001), ctx.currentTime);
+          master.gain.exponentialRampToValueAtTime(0.16, ctx.currentTime + 1.4);
+          tick();
+          timer = window.setInterval(tick, 400);
+          musicBtn.classList.add('is-playing');
+          musicBtn.setAttribute('aria-pressed', 'true');
+          musicBtn.setAttribute('aria-label', '暂停背景音乐');
+        }
+
+        function stop() {
+          if (!playing) return;
+          playing = false;
+          if (timer) {
+            window.clearInterval(timer);
+            timer = null;
+          }
+          if (ctx) {
+            master.gain.cancelScheduledValues(ctx.currentTime);
+            master.gain.setValueAtTime(master.gain.value, ctx.currentTime);
+            master.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.7);
+          }
+          musicBtn.classList.remove('is-playing');
+          musicBtn.setAttribute('aria-pressed', 'false');
+          musicBtn.setAttribute('aria-label', '播放背景音乐');
+        }
+
+        return {
+          toggle: function () {
+            if (playing) stop();
+            else start();
+          }
+        };
+      })();
+
+      musicBtn.addEventListener('click', function () {
+        music.toggle();
+      });
+
+      document.addEventListener('visibilitychange', function () {
+        if (document.hidden && musicBtn.classList.contains('is-playing')) {
+          music.toggle();
+        }
+      });
+    }
+  }
 })();

@@ -49,6 +49,15 @@ python -m http.server 8000
 
 如果仓库名是 `<用户名>.github.io`，站点会直接部署在根域名 `https://<用户名>.github.io/`。
 
+## 背景音乐
+
+左下角的「背景音乐」按钮会播放一段**原创环境音乐**：用 Web Audio 实时合成的 Am9 → Fmaj7 → Cmaj7 → G6 慢速分解和弦，带混响和延迟。
+
+- 不含任何音频文件，没有版权问题，也不增加页面体积；
+- 浏览器禁止自动播放，所以默认静音，**点一下按钮**才开始；
+- 页面切到后台会自动暂停；
+- 想换成自己的音乐：把 mp3 放进 `assets/`，用 `<audio src="assets/xxx.mp3" loop>` 替换 `main.js` 里的合成逻辑即可。
+
 ## 自定义域名（可选）
 
 在 `Settings → Pages → Custom domain` 填入域名，然后到域名服务商添加指向 `<用户名>.github.io` 的 CNAME 记录，勾选 Enforce HTTPS。
